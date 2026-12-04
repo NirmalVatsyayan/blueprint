@@ -1,0 +1,58 @@
+/* Search Technology: quiz questions and cheatsheets */
+(() => {
+  const { T, L } = BP.DATA;
+  BP.DATA.Q["searchtech"] = [
+    { l: "search-basics", q: "Why doesn't WHERE title LIKE '%shoe%' scale for product search?", o: ["It only works on numbers", "A leading wildcard can't use a normal index, so every row is scanned", "SQL can't store text longer than 255 characters", "It returns results in random order on purpose"], a: 1, e: "With the word possibly anywhere in the text, a B-tree index can't narrow the search, so each query reads the whole table." },
+    { l: "search-basics", q: "The engine shows 8 results and 6 are relevant. 12 relevant documents exist. What are precision and recall?", o: ["Precision 50%, recall 75%", "Precision 75%, recall 75%", "Precision 6%, recall 8%", "Precision 75%, recall 50%"], a: 3, e: "Precision is 6 of the 8 shown (75%); recall is 6 of the 12 that exist (50%)." },
+    { l: "text-analysis", q: "The index was built with an English stemmer, but queries skip analysis. What happens to the query \"running\"?", o: ["It matches more documents than before", "It finds nothing, because the index stores \"run\"", "It is automatically stemmed by the index", "It matches only exact phrases"], a: 1, e: "Index and query must be analyzed the same way; otherwise the query term never equals the stored term." },
+    { l: "text-analysis", q: "What do edge n-grams make fast?", o: ["Search-as-you-type autocomplete on word prefixes", "Phrase queries", "Sorting by price", "Deleting documents"], a: 0, e: "Indexing s, sh, sho, shoe turns a half-typed prefix into an ordinary exact term lookup." },
+    { l: "inverted-index", q: "Why store gaps between sorted document ids instead of the ids themselves?", o: ["Gaps are easier to read for humans", "It makes deletes instant", "Gaps are small numbers that compress into fewer bytes", "It removes the need for a term dictionary"], a: 2, e: "1000, 1003, 1010 becomes 1000, 3, 7, and small numbers fit in one byte with varint or bit-packing." },
+    { l: "inverted-index", q: "In Lucene, what happens when a document is deleted?", o: ["Its segment file is rewritten immediately", "The whole index is rebuilt", "It is removed from every posting list in place", "It is marked as deleted, and removed later when segments merge"], a: 3, e: "Segments are immutable, so deletes are just marks until a background merge writes a new segment without them." },
+    { l: "ranking-bm25", q: "What does the k1 parameter in BM25 control?", o: ["How quickly repeated terms stop adding score", "How much long documents are penalised", "The number of shards", "The weight of the title field"], a: 0, e: "k1 sets term-frequency saturation; b controls length normalization." },
+    { l: "ranking-bm25", q: "In 1,000 documents, \"red\" appears in 10 and \"shoe\" in 100. Using idf = log10(N/df), which is true?", o: ["shoe has the higher idf", "Both have idf 1", "red has idf 2 and shoe has idf 1", "idf depends on the query length"], a: 2, e: "log10(1000/10) = 2 and log10(1000/100) = 1, so the rarer word carries more weight." },
+    { l: "query-understanding", q: "What is the edit distance between \"shoos\" and \"shoes\"?", o: ["0", "1", "2", "5"], a: 1, e: "Changing one letter (o → e) turns one into the other." },
+    { l: "query-understanding", q: "Why run entity recognition on \"nike running shoes under 5000\"?", o: ["To make the query longer", "To pick a shard", "To translate it into another language", "To turn brand and price into exact filters instead of words to match"], a: 3, e: "\"nike\" becomes brand = nike and \"under 5000\" becomes price < 5000, so the engine filters precisely." },
+    { l: "faceted-search", q: "Which data structure makes facet counts like \"Nike (120)\" fast?", o: ["Doc values, a per-field column of values", "The term dictionary", "The translog", "Skip lists"], a: 0, e: "Counting needs document → value, which columnar doc values give directly." },
+    { l: "faceted-search", q: "Why is search_after better than from = 9990 for deep pages?", o: ["It sorts results by relevance", "It caches every page", "Each shard returns only the next page after a cursor instead of 10,000 hits", "It allows jumping to any page number"], a: 2, e: "With from/size every shard sends from + size hits; a cursor lets each shard start right after the last result." },
+    { l: "pagerank", q: "What does the damping factor 0.85 mean in PageRank?", o: ["85% of pages are spam", "The surfer follows a link 85% of the time and jumps to a random page 15%", "Ranks shrink by 15% every round", "Only 85% of links are crawled"], a: 1, e: "The random jump gives every page a base score and stops dead ends from trapping all the rank." },
+    { l: "pagerank", q: "Page A has rank 0.4 and links to 4 pages. How much rank does it pass to each, before damping?", o: ["0.4", "1.6", "0.04", "0.1"], a: 3, e: "A page splits its rank equally among its out-links: 0.4 / 4 = 0.1." },
+    { l: "distributed-search", q: "In query-then-fetch, what do shards return in the first phase?", o: ["Only document ids and scores", "Full documents for their top 10", "The whole posting list", "Nothing until the coordinator asks twice"], a: 0, e: "Ids and scores are tiny; full documents are fetched only for the final winners." },
+    { l: "distributed-search", q: "A query fans out to 50 shards, each with a 1% chance of a slow reply. Roughly how often is the query slow?", o: ["1%", "About 40%", "50%", "Never"], a: 1, e: "1 − 0.99⁵⁰ ≈ 0.40, because the query waits for the slowest shard." },
+    { l: "ann-indexes", q: "What does raising nprobe in an IVF index do?", o: ["Reduces memory use", "Builds more HNSW layers", "Scans more clusters: higher recall, slower queries", "Compresses vectors further"], a: 2, e: "More probed clusters means fewer missed neighbours near cluster borders, at the cost of more vectors scanned." },
+    { l: "ann-indexes", q: "Why use product quantization?", o: ["To make vectors exact", "To shrink vectors (e.g. 3,072 → 96 bytes) so billions fit in memory", "To sort vectors by date", "To replace k-means"], a: 1, e: "PQ replaces chunks of each vector with 1-byte codebook ids, trading a little accuracy for big memory savings." },
+    { l: "hybrid-search", q: "Doc X is rank 1 in BM25 and rank 1 in vectors. With RRF (k = 60), what is its score?", o: ["2", "1/60", "1/121", "2/61 ≈ 0.033"], a: 3, e: "Each list adds 1 / (60 + 1), so the total is 2/61." },
+    { l: "hybrid-search", q: "Why is a cross-encoder used only on the top ~200 candidates?", o: ["It must read query and document together at query time, which is slow", "It can't handle more than 200 documents in memory", "It only works with BM25", "It needs no training"], a: 0, e: "Unlike document embeddings, cross-encoder scores can't be precomputed, so each pair costs a model call." },
+    { l: "learning-to-rank", q: "What makes LambdaMART \"listwise\"?", o: ["It predicts each document's grade alone", "It weights pair swaps by how much they change a list metric like nDCG", "It uses only click data", "It ranks by price"], a: 1, e: "Lambda gradients scale each pair by ΔnDCG, so mistakes near the top matter most." },
+    { l: "learning-to-rank", q: "Result #1 gets 30% of clicks and #5 gets 5%, though both are equally good. What is this?", o: ["Overfitting", "Cold start", "Position bias", "Data leakage"], a: 2, e: "Users click higher results more just because they're higher, so raw clicks need debiasing." },
+    { l: "search-eval", q: "Top 5 results are: relevant, not, relevant, relevant, not. What is precision@5?", o: ["0.6", "0.4", "0.75", "3"], a: 0, e: "3 relevant out of 5 shown = 0.6." },
+    { l: "search-eval", q: "Why use interleaving instead of only A/B tests to compare rankers?", o: ["It measures revenue directly", "It needs no users at all", "It works without clicks", "It detects the better ranker with far less traffic"], a: 3, e: "Each user sees both rankers mixed in one list, so the comparison is direct and needs 10–100× fewer users." },
+  ];
+  BP.DATA.SHEETS.push(
+    { g: "System design", t: "Search engine internals", i: "search", b: T([
+      ["Pipeline", "Ingest → analyze → index → query → rank → serve"],
+      ["Analyzer", "Char filters → tokenizer → token filters (lowercase, stem)"],
+      ["Same analyzer", "Index and query text must be cleaned the same way"],
+      ["Inverted index", "Term → sorted posting list of doc ids (+ positions)"],
+      ["Compression", "Delta-encode ids, then varint / bit-pack"],
+      ["Segments", "Immutable files; deletes are marks; merges clean up"],
+      ["BM25", "IDF × saturated TF (k1 1.2) × length norm (b 0.75)"],
+      ["Doc values", "Columnar per-field values for facets and sorting"],
+      ["Deep paging", "Use search_after + point-in-time, not from/size"],
+      ["Cluster", "Shards split data, replicas copy it; scatter-gather"],
+      ["Refresh", "New docs searchable after ≈ 1 s (near real time)"],
+      ["Vectors", "HNSW (RAM, fast) · IVF + PQ (compact, billions)"],
+    ], ["Piece", "Key idea"]) },
+    { g: "System design", t: "Search relevance metrics", i: "target", b: T([
+      ["Precision@k", "Relevant in top k ÷ k"],
+      ["Recall@k", "Relevant in top k ÷ all relevant"],
+      ["MRR", "Average of 1 / rank of first relevant hit"],
+      ["DCG", "Σ (2^grade − 1) / log2(rank + 1)"],
+      ["nDCG", "DCG ÷ ideal DCG, 0 to 1"],
+      ["RRF", "Σ 1 / (60 + rank) across result lists"],
+      ["CTR", "Clicks ÷ searches (online)"],
+      ["Zero-result rate", "Searches with no results; aim < 1%"],
+      ["Interleaving", "Mix two rankers in one list, credit clicks"],
+      ["Position bias", "Top results get clicks for being on top"],
+    ], ["Metric", "How it's computed"]) },
+  );
+})();

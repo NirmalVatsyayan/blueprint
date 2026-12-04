@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Test output
+tests/screenshots/
+tests/_*.mjs
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Secrets and local settings
+.env
+.env.*
+.claude/settings.local.json
+
+# Editors and OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

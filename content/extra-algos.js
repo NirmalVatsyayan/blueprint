@@ -1,0 +1,55 @@
+/* Data structures and algorithms (part 2): quiz questions and cheatsheets */
+(() => {
+  const { T, L } = BP.DATA;
+  BP.DATA.Q["algos2"] = [
+    { l: "arrays-strings", q: "A dynamic array doubles its capacity when full. What is the average cost of an append over many appends?", o: ["O(n)", "O(log n)", "O(1) amortized", "O(n²)"], a: 2, e: "Copies happen only at powers of two, so the total copy work stays under 2n — a constant per append on average." },
+    { l: "arrays-strings", q: "Why is building a long string with s += c inside a loop slow in Java or Python?", o: ["Strings are immutable, so every += copies the whole string", "Hashing each string is expensive", "The garbage collector stops the loop", "Characters are stored in a linked list"], a: 0, e: "Each += makes a new string and copies the old one, giving O(n²) total; a StringBuilder or join makes it O(n)." },
+    { l: "monotonic-stack", q: "In the 'next greater element' stack solution, why is the total time O(n) despite a while loop inside the for loop?", o: ["The stack never holds more than 2 items", "Each index is pushed once and popped at most once", "The input must be sorted", "The while loop runs at most log n times"], a: 1, e: "Over the whole scan there are n pushes and at most n pops, so the inner loop's total work is bounded by n." },
+    { l: "monotonic-stack", q: "For the max of every sliding window, what does the deque hold?", o: ["All items in the window, sorted", "Only the window's first and last item", "Candidate indexes in decreasing value order, max at the front", "The sum of the window"], a: 2, e: "Smaller values behind a bigger, newer one can never be a max, so they're popped; the front is always the window max." },
+    { l: "balanced-trees", q: "Why do databases use B-trees or B+ trees instead of binary search trees for indexes?", o: ["They use less total memory", "Wide nodes fill a disk page, so a lookup needs only a few reads", "They don't need keys to be sorted", "They never have to split nodes"], a: 1, e: "High fan-out (hundreds of keys per node) keeps the tree 3–4 levels deep even for billions of rows." },
+    { l: "balanced-trees", q: "What does a tree rotation do?", o: ["Sorts the keys again", "Deletes the root", "Moves a child above its parent while keeping search order, in O(1)", "Doubles the tree's capacity"], a: 2, e: "A rotation changes a couple of pointers to reduce height without breaking the smaller-left, bigger-right rule." },
+    { l: "union-find", q: "Which two tricks make union-find operations nearly O(1)?", o: ["Hashing and caching", "Union by size/rank and path compression", "Sorting and binary search", "Two pointers and a sliding window"], a: 1, e: "Union by size keeps trees short and path compression flattens them, giving O(α(n)) amortized per operation." },
+    { l: "union-find", q: "Which problem is a poor fit for union-find?", o: ["Counting connected components", "Detecting a cycle in an undirected graph", "Merging accounts that share an email", "Handling links that get deleted over time"], a: 3, e: "Union-find only merges groups; it has no efficient way to split them when an edge is removed." },
+    { l: "segment-trees", q: "When do you need a segment tree instead of a prefix-sum array?", o: ["When values change between range queries", "When the array is sorted", "When you only ever query the whole array", "When the data has fewer than 100 items"], a: 0, e: "Prefix sums need O(n) to rebuild after an update; a segment tree handles both updates and queries in O(log n)." },
+    { l: "segment-trees", q: "What can a segment tree do that a Fenwick tree can't easily do?", o: ["Range sums", "Point updates in O(log n)", "Range minimum queries over any range", "Fit in O(n) memory"], a: 2, e: "Fenwick trees rely on subtracting prefixes, which works for sums but not for min or max." },
+    { l: "recursion", q: "Merge sort splits in half and merges in O(n). What is its running time?", o: ["O(n)", "O(n log n)", "O(log n)", "O(n²)"], a: 1, e: "Each of the log n levels of the recursion tree does n total work." },
+    { l: "recursion", q: "A recursive function on a 100,000-item list crashes in Python. What's the most likely cause and fix?", o: ["Integer overflow — use bigger ints", "Too many hash collisions — resize", "Missing memo — add caching", "Stack depth past the limit — rewrite as a loop or explicit stack"], a: 3, e: "Each call adds a stack frame; Python's default limit is about 1,000 and it doesn't optimise tail calls." },
+    { l: "mst", q: "In Kruskal's algorithm, how do you decide to skip an edge?", o: ["Its weight is above the average", "Both its ends already share a root in union-find", "It touches the starting node", "It was added to the heap twice"], a: 1, e: "If both ends are already connected, the edge would close a cycle, so it's skipped." },
+    { l: "mst", q: "Which statement about a minimum spanning tree is true?", o: ["It gives the shortest path between every pair of nodes", "It works on directed graphs as is", "It connects all nodes with n − 1 edges at minimum total weight", "It needs dynamic programming"], a: 2, e: "An MST minimises the total edge weight; paths inside it are not necessarily shortest paths." },
+    { l: "network-flow", q: "Why does a max-flow algorithm add reverse edges in the residual graph?", o: ["So later paths can undo or reroute earlier flow", "To make the graph undirected", "To double the capacity", "To detect negative cycles"], a: 0, e: "Reverse edges let the algorithm cancel a poor early choice, which greedy path-pushing alone can't do." },
+    { l: "network-flow", q: "How do you model 'assign workers to jobs they can do' as a flow problem?", o: ["Run Dijkstra from each worker", "Sort workers by skill", "Use a min-heap of jobs", "Source → workers → jobs → sink, all capacity 1; max flow = max matching"], a: 3, e: "Each unit of flow pairs one worker with one job, and capacity 1 stops anyone being used twice." },
+    { l: "string-algos", q: "What makes KMP run in O(n + m)?", o: ["It hashes every window", "It never moves the text pointer backwards, using the prefix table", "It sorts the text first", "It compares from the end of the pattern"], a: 1, e: "On a mismatch the prefix table says how much of the match to keep, so no text character is re-read." },
+    { l: "string-algos", q: "In Rabin–Karp, why must you compare characters when two hashes match?", o: ["Hashing is slower than comparing", "The rolling hash breaks after the first match", "Different windows can have the same hash (a collision)", "The pattern may contain spaces"], a: 2, e: "A hash match only means 'probably equal'; checking the characters rules out a false positive." },
+    { l: "math-algos", q: "How many multiplications does fast exponentiation need for x^n?", o: ["About log₂ n", "About n", "About √n", "About n / 2"], a: 0, e: "Repeated squaring handles one bit of the exponent per step, so x^(10¹⁸) takes about 60 steps." },
+    { l: "math-algos", q: "Under a prime modulus m, how do you 'divide' by b?", o: ["Divide normally, then take mod", "Subtract b until below m", "It's impossible", "Multiply by b^(m−2) mod m, the modular inverse"], a: 3, e: "By Fermat's little theorem, b^(m−2) is b's inverse mod a prime m, computed with fast power." },
+    { l: "randomized", q: "Reservoir sampling keeps the i-th stream item with what probability (sample size 1)?", o: ["1/2", "1/i", "i/n", "1/n, with n known upfront"], a: 1, e: "Keeping item i with chance 1/i leaves every item equally likely at the end, without knowing n." },
+    { l: "randomized", q: "Randomized quicksort always returns a sorted array, but its running time varies. What kind of algorithm is it?", o: ["Monte Carlo", "Greedy", "Las Vegas", "Approximation"], a: 2, e: "Las Vegas algorithms are always correct with random running time; Monte Carlo ones have fixed time but may be wrong." },
+  ];
+  BP.DATA.SHEETS.push(
+    { g: "Algorithms", t: "Advanced structures", i: "layers", b: T([
+      ["Dynamic array", "append O(1) amortized", "doubles when full"],
+      ["Monotonic stack", "O(n) total", "next greater / smaller"],
+      ["Monotonic deque", "O(n) total", "sliding window max / min"],
+      ["AVL / red-black tree", "O(log n)", "sorted map, rotations"],
+      ["B+ tree", "O(log n), ~4 levels", "database indexes, range scans"],
+      ["Union-find", "≈ O(1) amortized", "groups that only merge"],
+      ["Prefix sums", "query O(1), update O(n)", "static range sums"],
+      ["Fenwick tree", "O(log n) both", "sums with point updates"],
+      ["Segment tree", "O(log n) both", "min / max / sum, range updates"],
+    ], ["Structure", "Cost", "Use it for"]) },
+    { g: "Algorithms", t: "Graph, string and math algorithms", i: "network", b: T([
+      ["Kruskal MST", "O(E log E)", "sort edges + union-find"],
+      ["Prim MST", "O(E log V)", "heap, grow from a node"],
+      ["Edmonds–Karp max flow", "O(V·E²)", "BFS augmenting paths"],
+      ["Bipartite matching", "max flow, cap 1", "workers ↔ jobs"],
+      ["KMP", "O(n + m)", "prefix table, no backtracking"],
+      ["Rabin–Karp", "O(n + m) avg", "rolling hash, verify matches"],
+      ["Euclid GCD", "O(log min(a, b))", "gcd(b, a % b)"],
+      ["Sieve", "O(n log log n)", "all primes up to n"],
+      ["Fast power", "O(log n)", "square and multiply"],
+      ["Quickselect", "O(n) expected", "k-th smallest, random pivot"],
+      ["Reservoir sampling", "O(1) memory", "keep item i with prob 1/i"],
+      ["Fisher–Yates", "O(n)", "swap a[i] with a[rand(0..i)]"],
+    ], ["Algorithm", "Cost", "Key idea"]) },
+  );
+})();

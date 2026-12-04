@@ -1,0 +1,56 @@
+/* NLP and MLOps deep dives: quiz questions and cheatsheets */
+(() => {
+  const { T, L } = BP.DATA;
+  BP.DATA.Q["nlp2"] = [
+    { l: "text-preprocessing", q: "Why do modern LLMs use subword (BPE) tokens instead of whole words?", o: ["They are faster to type", "Rare or new words can still be built from known pieces", "They remove all stop words", "They make every word one token"], a: 1, e: "BPE splits unknown words like 'unhappiness' into known pieces, so nothing becomes an [UNK] token." },
+    { l: "text-preprocessing", q: "In TF-IDF, a word that appears in every document gets what weight?", o: ["The highest weight", "A weight equal to its count", "Zero, because log(N/N) = 0", "A negative weight"], a: 2, e: "IDF is log(N/df); if df = N, the log is 0, so words found everywhere carry no signal." },
+    { l: "word-embeddings", q: "What is the main problem with one-hot word vectors?", o: ["Every pair of words is equally unrelated", "They are too short", "They can't be stored on a GPU", "They change with context"], a: 0, e: "One-hot vectors share no slots, so the dot product of any two different words is 0: cat is as far from dog as from car." },
+    { l: "word-embeddings", q: "What do contextual embeddings (e.g. from BERT) fix compared with word2vec?", o: ["They need no training", "They are always shorter", "They remove bias", "The same word gets different vectors in different sentences"], a: 3, e: "BERT reads the whole sentence, so 'bank' near 'river' and 'bank' near 'loan' get different vectors." },
+    { l: "seq2seq", q: "Why was attention added to RNN encoder-decoder models?", o: ["To make the model smaller", "To stop the whole input being squeezed into one fixed vector", "To remove the decoder", "To avoid tokenization"], a: 1, e: "Attention lets the decoder look back at every input word at each step instead of relying on one context vector." },
+    { l: "seq2seq", q: "What is teacher forcing?", o: ["Feeding the decoder the true previous word during training", "Using a bigger teacher model to label data", "Forcing the model to use beam search", "Stopping training early"], a: 0, e: "In training the decoder gets the correct previous token, so one early mistake doesn't spoil the rest of the sequence." },
+    { l: "bert-gpt", q: "How is BERT pretrained?", o: ["Predict the next word from the left only", "Translate between languages", "Fill in masked words using both sides of context", "Rank pairs of answers"], a: 2, e: "BERT is a masked language model: it hides about 15% of tokens and predicts them from left and right context." },
+    { l: "bert-gpt", q: "You need a cheap, fast spam classifier for 10M emails a day. Best starting point?", o: ["Prompt a large chat model for every email", "Train GPT from scratch", "Use beam search", "Fine-tune a small encoder like BERT"], a: 3, e: "A small fine-tuned encoder answers in milliseconds at a fraction of an LLM's cost for one fixed task." },
+    { l: "nlp-tasks", q: "Which output shape fits named entity recognition?", o: ["One label for each token", "One label for the whole text", "A new text in another language", "A single number"], a: 0, e: "NER tags each token (e.g. B-PER, O, B-LOC), unlike classification which labels the whole text." },
+    { l: "nlp-tasks", q: "What makes extractive QA safer than generative QA?", o: ["It is always faster", "Its answer is copied from the passage, so it can't invent facts", "It needs no passage", "It works without a model"], a: 1, e: "Extractive QA marks a start and end inside the given text, so the answer must exist there." },
+    { l: "llm-training", q: "Where does most of an LLM's compute and knowledge come from?", o: ["Safety tuning", "The reward model", "Pretraining on next-token prediction", "Supervised fine-tuning"], a: 2, e: "Pretraining on trillions of tokens uses nearly all the compute; later stages shape behaviour." },
+    { l: "llm-training", q: "How does DPO differ from RLHF with PPO?", o: ["It trains directly on preference pairs with no reward model or RL loop", "It uses more human raters", "It skips supervised fine-tuning entirely", "It only works on encoders"], a: 0, e: "DPO turns preference pairs into one simple loss that raises the chosen answer and lowers the rejected one." },
+    { l: "nlp-eval", q: "A model's perplexity drops from 12 to 8 on the same test text and tokenizer. What does that mean?", o: ["It became more helpful", "It now answers more questions", "It is less surprised by the real text", "It is less biased"], a: 2, e: "Lower perplexity means higher probability on the real next tokens; it doesn't measure helpfulness." },
+    { l: "nlp-eval", q: "What is benchmark contamination?", o: ["Test questions leaked into training data, inflating scores", "Two benchmarks with the same name", "Raters disagreeing", "A judge model preferring long answers"], a: 0, e: "If the model trained on the test answers, a high score shows memory, not skill." },
+    { l: "feature-stores", q: "What does a point-in-time join guarantee?", o: ["Features are always the newest value", "Each label only sees feature values from at or before its own time", "Training runs faster", "The online store never goes stale"], a: 1, e: "Taking the latest value at or before the label's timestamp stops future information leaking into training." },
+    { l: "feature-stores", q: "Which store answers a live request for a user's features in milliseconds?", o: ["The offline store", "The model registry", "The data warehouse", "The online store"], a: 3, e: "The online store (e.g. Redis) keeps the latest value per key for fast lookups; the offline store keeps history for training." },
+    { l: "training-pipelines", q: "Today's data has 40% missing prices. What should a good pipeline do?", o: ["Fail the validation step and alert", "Train anyway and hope", "Fill with zeros silently", "Skip evaluation"], a: 0, e: "Data validation runs first so bad data stops the run before it can produce a bad model." },
+    { l: "training-pipelines", q: "What does a model registry store besides the model file?", o: ["Only the newest model", "User passwords", "Lineage: data snapshot, code commit, metrics and stage", "Raw training images"], a: 2, e: "Lineage lets you reproduce, compare, promote and roll back each version." },
+    { l: "model-serving", q: "What does dynamic batching trade?", o: ["Accuracy for speed", "A few ms of wait per request for much higher throughput", "Memory for disk", "Freshness for cost"], a: 1, e: "Grouping requests for a few milliseconds lets one GPU pass serve many, raising throughput about tenfold." },
+    { l: "model-serving", q: "In a shadow deployment, what happens to the new model's answers?", o: ["They replace the old ones for 5% of users", "They are shown to all users", "They are cached for tomorrow", "They are logged and compared, never shown"], a: 3, e: "Shadow traffic is a copy of real requests; the outputs are only compared, so mistakes can't reach users." },
+    { l: "ml-monitoring", q: "Inputs look normal, but the right answers have changed. What is this?", o: ["Data drift", "Concept drift", "Prediction drift", "Training/serving skew"], a: 1, e: "Concept drift means the relationship between inputs and the target changed, so old patterns give wrong answers." },
+    { l: "ml-monitoring", q: "Fraud labels arrive 45 days late. What can you watch meanwhile?", o: ["Nothing until labels arrive", "Only HTTP error rates", "Input drift, prediction drift and fast proxy signals", "Training loss"], a: 2, e: "Drift in inputs and outputs, plus proxies like disputes, give early warning before true labels arrive." },
+    { l: "ab-testing", q: "Why randomize by user rather than by request?", o: ["Each user keeps seeing the same version, so results stay clean", "It needs fewer servers", "It removes the need for a p-value", "Requests can't be hashed"], a: 0, e: "Per-request splits flip users between versions, mixing the effects and confusing the experience." },
+    { l: "ab-testing", q: "B led by 8% in week 1 but only 1% by week 3. The likely cause?", o: ["Too many guardrails", "A broken splitter", "Sample size too large", "Novelty effect"], a: 3, e: "Users try new things because they're new; the extra clicks fade, so run tests for full weeks and watch the trend." },
+  ];
+  BP.DATA.SHEETS.push(
+    { g: "Machine learning", t: "NLP model families", i: "message", b: T([
+      ["Encoder-only (BERT)", "Masked words", "Classify, NER, embeddings"],
+      ["Decoder-only (GPT)", "Next token", "Chat, code, writing"],
+      ["Encoder-decoder (T5)", "Text to text", "Translate, summarize, speech"],
+      ["word2vec / GloVe", "Neighbours / counts", "Cheap static vectors"],
+      ["TF-IDF + linear", "Word counts", "Fast baseline"],
+      ["Adapt", "Fine-tune vs prompt", "Fixed task vs quick start"],
+      ["Train an LLM", "Pretrain → SFT → prefs", "PPO or DPO, then safety"],
+      ["Evaluate", "Perplexity, BLEU/ROUGE", "Plus humans, judges, benchmarks"],
+    ], ["Family", "Learns from", "Good for"]) },
+    { g: "Machine learning", t: "MLOps checklist v2", i: "workflow", b: T([
+      ["Features", "One definition, offline + online store"],
+      ["Joins", "Point-in-time, never future values"],
+      ["Data checks", "Schema, nulls, ranges before training"],
+      ["Training", "Pinned data, code, seed, image"],
+      ["Gate", "Beat production overall and per slice"],
+      ["Registry", "Version, lineage, stage"],
+      ["Serving", "Batch, online, streaming or edge"],
+      ["Rollout", "Shadow → canary 5% → 100%"],
+      ["Monitor", "Data, prediction and concept drift"],
+      ["Labels late?", "Watch proxies and drift scores"],
+      ["Retrain", "Schedule or trigger, then gate again"],
+      ["A/B test", "User split, 1 main metric, guardrails"],
+    ], ["Area", "Do this"]) },
+  );
+})();

@@ -1,0 +1,56 @@
+/* Coding interview patterns: quiz questions and cheatsheets */
+(() => {
+  const { T, L } = BP.DATA;
+  BP.DATA.Q["coding"] = [
+    { l: "sliding-window", q: "In a variable sliding window, when do you move the left edge?", o: ["Every step", "Only while the window breaks the rule", "Only at the end", "Never; only the right edge moves"], a: 1, e: "Grow the right edge each step and shrink the left only while the window is invalid, which keeps it O(n)." },
+    { l: "sliding-window", q: "Find the longest subarray with sum ≤ k when the array has negative numbers. Why does a plain sliding window fail?", o: ["Windows can't hold negatives", "It needs a heap", "A bigger window can have a smaller sum, so shrinking isn't safe", "It's too slow"], a: 2, e: "With negatives, growing doesn't always raise the sum, so the shrink rule breaks. Use prefix sums instead." },
+    { l: "prefix-sums", q: "Running totals of [3, 1, 4, 1, 5] are 3, 4, 8, 9, 14. What is the sum of indexes 1 to 3?", o: ["6", "9", "8", "5"], a: 0, e: "run[3] − run[0] = 9 − 3 = 6, which is 1 + 4 + 1." },
+    { l: "prefix-sums", q: "For \"count subarrays that sum to k\", what must the hashmap hold before the loop starts?", o: ["Nothing", "{k: 1}", "Every array value", "{0: 1}"], a: 3, e: "The empty prefix has total 0. Without it, subarrays starting at index 0 are missed." },
+    { l: "intervals", q: "What's the first step for merging overlapping intervals?", o: ["Sort by end", "Sort by start", "Build a heap", "Binary search"], a: 1, e: "Sorted by start, an interval can only overlap the one just before it, so one scan merges everything." },
+    { l: "intervals", q: "Meeting rooms: what does the min-heap store?", o: ["Start times", "Meeting lengths", "End times of meetings in progress", "Room numbers"], a: 2, e: "The top is the room that frees up first. Reuse it if the next meeting starts after it; the final heap size is the number of rooms." },
+    { l: "linked-list-patterns", q: "Slow moves 1 step and fast moves 2. When fast reaches the end, where is slow?", o: ["The middle", "The head", "The second node", "The end"], a: 0, e: "Fast covers twice the distance, so slow is halfway." },
+    { l: "linked-list-patterns", q: "Why start with a dummy node before the head?", o: ["It speeds up the loop", "It saves memory", "It sorts the list", "Removing or inserting at the front needs no special case"], a: 3, e: "Every real node then has a node in front of it. Return dummy.next at the end." },
+    { l: "tree-patterns", q: "Why pass an allowed range (low, high) down when checking that a tree is a valid BST?", o: ["It's faster", "A node must respect every ancestor, not just its parent", "To count nodes", "To balance the tree"], a: 1, e: "A value can be fine locally yet break a rule set higher up, like a 6 in the left subtree of 5." },
+    { l: "tree-patterns", q: "Which pattern gives a tree's right-side view most directly?", o: ["In-order DFS", "Binary search", "BFS level by level, keep the last node of each level", "Post-order delete"], a: 2, e: "Level order groups nodes by depth; the last one in each level is what you see from the right." },
+    { l: "heap-patterns", q: "To keep the 10 largest values from a stream of a billion, use…", o: ["A min-heap of size 10", "A max-heap of all values", "Sort everything", "A stack"], a: 0, e: "The min-heap's root is the weakest of the current top 10, so it's the one to evict. O(n log k) time, O(k) memory." },
+    { l: "heap-patterns", q: "Running median: what goes in each heap?", o: ["Odd and even values", "Old and new values", "Two random halves", "Smaller half in a max-heap, larger half in a min-heap"], a: 3, e: "The tops of the two heaps sit at the middle, so the median is one top or the average of both." },
+    { l: "graph-patterns", q: "Fire spreads from several cells at once. How do you find when each cell burns?", o: ["DFS from each fire", "Dijkstra", "BFS with every fire in the queue at the start", "Union-find"], a: 2, e: "Multi-source BFS spreads all waves together in one pass." },
+    { l: "graph-patterns", q: "When is a graph not bipartite?", o: ["It has an odd-length cycle", "It has any cycle", "It has more than 10 nodes", "It's disconnected"], a: 0, e: "Colours must alternate around a cycle, which is impossible when the cycle length is odd." },
+    { l: "backtracking", q: "Why save path[:] (a copy) instead of path?", o: ["Copies are faster", "path keeps changing; every saved reference would end up the same list", "To sort the answer", "Python requires it"], a: 1, e: "After unchoose steps the shared list is emptied, so saved references all show the final state." },
+    { l: "backtracking", q: "Combination sum where numbers can be reused: what start index do you pass to the recursive call?", o: ["0", "i + 1", "n", "i"], a: 3, e: "Passing i lets the same number be picked again; starting at i (not 0) stops 3 5 and 5 3 both appearing." },
+    { l: "greedy", q: "To fit the most non-overlapping meetings, sort by…", o: ["Start time", "Length", "End time", "Number of attendees"], a: 2, e: "Taking the meeting that ends first leaves the most room for the rest; an exchange argument proves it." },
+    { l: "greedy", q: "Coins [1, 3, 4], amount 6. What does always taking the biggest coin give?", o: ["3 coins (4+1+1), but 2 coins (3+3) is best", "2 coins, the best", "No answer", "6 coins"], a: 0, e: "Greedy fails for this coin set. Use DP to try every coin." },
+    { l: "dp-patterns", q: "In 1D 0/1 knapsack, why loop capacity from high to low?", o: ["It's faster", "So each item is used at most once", "To find the minimum", "To save memory"], a: 1, e: "Going backwards means dp[c − w] still holds the value from before this item was added." },
+    { l: "dp-patterns", q: "n ≤ 16 and you must visit every city once. Which DP state fits?", o: ["dp[i]", "dp[i][j] for a range", "dp[value]", "dp[mask][last city]"], a: 3, e: "A bitmask of visited cities plus where you are now. 2¹⁶ × 16 states is small enough." },
+    { l: "bit-tricks", q: "What does x & (x − 1) do?", o: ["Doubles x", "Sets the lowest bit", "Clears the lowest 1 bit", "Flips every bit"], a: 2, e: "x − 1 flips the lowest 1 and the zeros below it, so AND-ing removes that 1. If the result is 0, x was a power of two." },
+    { l: "bit-tricks", q: "Every number appears twice except one. What's the O(1)-memory way to find it?", o: ["XOR all of them", "Sort and scan", "Sum them", "A hash set"], a: 0, e: "a ^ a = 0 and a ^ 0 = a, so every pair cancels and the lone value is left." },
+  ];
+  BP.DATA.SHEETS.push(
+    { g: "Algorithms", t: "Spot the pattern", i: "search", b: T([
+      ["Longest / shortest contiguous run", "Sliding window"],
+      ["Many range sums, subarray sum = k", "Prefix sums + hashmap"],
+      ["Sorted array, pair or triple", "Two pointers"],
+      ["Overlap, merge, rooms needed", "Sort intervals, heap or sweep"],
+      ["Middle, cycle, kth from end of a list", "Fast and slow pointers"],
+      ["Top k, kth largest, merge k sorted", "Heap of size k"],
+      ["Grid, islands, fewest steps", "BFS / DFS on cells"],
+      ["Prerequisites, order of tasks", "Topological sort, cycle check"],
+      ["Return all subsets / permutations", "Backtracking"],
+      ["Max/min/count with repeated subproblems", "Dynamic programming"],
+      ["Obvious local choice that you can prove", "Greedy"],
+      ["Appears once, n ≤ 20 sets", "Bit tricks, bitmasks"],
+    ], ["Clue in the problem", "Pattern"]) },
+    { g: "Algorithms", t: "Pattern templates", i: "code", b: T([
+      ["Sliding window", "for r: add a[r]; while bad: drop a[l], l++; best = max(best, r−l+1)"],
+      ["Subarray sum = k", "seen={0:1}; run+=x; ans+=seen[run−k]; seen[run]++"],
+      ["Merge intervals", "sort by start; if s ≤ last.end: extend end, else append"],
+      ["Reverse a list", "nxt=cur.next; cur.next=prev; prev=cur; cur=nxt"],
+      ["Tree DFS", "if not node: base; L=f(left); R=f(right); combine"],
+      ["Top k largest", "min-heap; push x; if size > k: pop"],
+      ["Grid BFS", "queue starts; pop; push unseen in-bounds neighbours; dist+1"],
+      ["Backtracking", "choose; recurse; unchoose (record a copy)"],
+      ["0/1 knapsack", "for item: for c from C down to w: dp[c]=max(dp[c], dp[c−w]+v)"],
+      ["Lowest 1 bit", "x & (x−1) clears it; x & −x keeps it"],
+    ], ["Pattern", "Core lines"]) },
+  );
+})();
